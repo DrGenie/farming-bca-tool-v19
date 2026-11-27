@@ -258,6 +258,9 @@
       add('error', 'No data rows', 'The sheet has a header row but no treatment rows. Enter one row per replicate under the header, save, and upload again.');
       return out;
     }
+    if ((state.otherDataSheets || []).length) {
+      add('warning', 'Other data sheets not read', `Only the sheet "${state.sheetName}" was analysed. These sheets also look like trial data: ${state.otherDataSheets.join(', ')}. To analyse another sheet, move it first or save it as a separate workbook.`);
+    }
     if (state.sheetName && !isTrialSheetName(state.sheetName)) {
       add('info', 'Sheet used', `Data were read from the sheet "${state.sheetName}". The standard sheet name is "BCA Data".`);
     }
@@ -275,6 +278,9 @@
     }
     if ((header.extraCostColumns || []).length) {
       add('warning', 'Extra cost columns included', `These columns are not in the standard template but look like costs, so they were added to direct costs: ${header.extraCostColumns.join(', ')}. Remove them from the workbook if they should not be counted.`);
+    }
+    if ((header.skippedSummaryRows || []).length) {
+      add('info', 'Summary rows ignored', `These rows look like summary rows, not treatments, and were left out: ${header.skippedSummaryRows.map((x) => `row ${x.sheetRow} (${x.label})`).join(', ')}.`);
     }
     if ((header.unknownColumns || []).length) {
       add('info', 'Columns not used', `These columns were not recognised and were not used in the calculations: ${header.unknownColumns.join(', ')}.`);
@@ -324,17 +330,27 @@
     rows.forEach((r) => {
       if (!r.treatmentId) return;
       if (!byId.has(r.treatmentId)) byId.set(r.treatmentId, new Set());
-      byId.get(r.treatmentId).add(r.treatmentName);
+      byId.get(r.treatmentId).add(String(r.treatmentName).replace(/\s+/g, ' ').trim().toLowerCase());
     });
     const multiName = [...byId.entries()].filter(([, s]) => s.size > 1).map(([id, s]) => `${id}: ${[...s].join(', ')}`);
     if (multiName.length) {
       add('warning', 'Treatment names differ', `One Treatment ID has more than one Amendment Name (${listSome(multiName, 4)}). Treatments are grouped by name, so this splits one treatment into several. Use the same name on every replicate.`);
     }
+    const spellings = new Map();
+    rows.forEach((r) => {
+      const k = String(r.treatmentName || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!spellings.has(k)) spellings.set(k, new Set());
+      spellings.get(k).add(r.treatmentName);
+    });
+    const variants = [...spellings.values()].filter((v) => v.size > 1).map((v) => [...v].map((x) => `"${x}"`).join(' and '));
+    if (variants.length) {
+      add('info', 'Name spellings combined', `Treatment names that differ only in capital letters or spaces were treated as one treatment: ${variants.join('; ')}.`);
+    }
     const seen = new Map();
     const dup = [];
     rows.forEach((r) => {
       if (!r.replicateId) return;
-      const key = `${r.treatmentName}||${r.replicateId}`;
+      const key = `${String(r.treatmentName).replace(/\s+/g, ' ').trim().toLowerCase()}||${r.replicateId}`;
       if (seen.has(key)) dup.push(`${r.treatmentName} rep ${r.replicateId} (rows ${seen.get(key)} and ${r.sheetRow})`);
       else seen.set(key, r.sheetRow);
     });
@@ -347,7 +363,7 @@
     }
 
     // ---- Control ----
-    const controlNames = [...new Set(rows.filter((r) => r.isControl).map((r) => r.treatmentName))];
+    const controlNames = [...new Set(E.group(rows.filter((r) => r.isControl)).map((g) => g.treatmentName))];
     if (!controlNames.length) {
       add('error', 'No control treatment', 'No control was found. Name the control treatment "Control" (or Baseline, Untreated, Nil), use the Treatment ID T0, or add an "Is Control" column with TRUE on the control rows.');
     } else if (controlNames.length > 1) {
@@ -409,7 +425,7 @@
     if (!hasData) {
       msg = 'Upload a completed workbook or load the sample data. Continue to Results becomes available once the data load and pass essential validation.';
     } else if (!state.dataValidated) {
-      msg = 'Resolve the validation errors above before continuing.';
+      msg = 'Fix the problems listed in the Workbook check below before continuing.';
     } else {
       msg = 'The workbook has been loaded and validated. Continue to Results to run the Benefit-Cost Analysis.';
     }
@@ -425,7 +441,7 @@
     setText('yieldCount', String(state.cleanedRows.filter((r) => r.cropYield !== null).length || '-'));
     const box = $('validationBox');
     if (!box) return;
-    if (!state.cleanedRows.length) {
+    if (!state.cleanedRows.length && !(state.validationItems || []).length) {
       box.className = 'message info';
       box.textContent = 'Upload a workbook to see validation messages.';
       updateDataNextStep();
@@ -2084,6 +2100,7 @@ Do not invent results that are not in the tables. Report the leading treatment, 
     // Derived data
     state.workbookName = '-';
     state.sheetName = '-';
+    state.otherDataSheets = [];
     state.cleanedRows = [];
     state.grouped = [];
     state.validation = [];
@@ -2154,6 +2171,7 @@ Do not invent results that are not in the tables. Report the leading treatment, 
       const parsed = await readWorkbook(fileOrBuffer);
       state.workbookName = fileName;
       state.sheetName = parsed.sheetName;
+      state.otherDataSheets = parsed.otherDataSheets || [];
       state.cleanedRows = standardiseRows(parsed.rows);
       state.validation = validate(state.cleanedRows);
       state.grouped = group(state.cleanedRows);
@@ -2187,7 +2205,7 @@ Do not invent results that are not in the tables. Report the leading treatment, 
       const loadedStamp = state.loadedAt.toLocaleString();
       setClass('uploadStatus', state.dataValidated ? (state.validation.length ? 'status warn' : 'status ok') : 'status warn');
       if (!state.dataValidated) {
-        setText('uploadStatus', `Loaded ${loadedStamp}. Resolve the validation errors above before continuing. Previous analysis results have been cleared.`);
+        setText('uploadStatus', `Loaded ${loadedStamp}. Fix the problems listed in the Workbook check below before continuing. Previous analysis results have been cleared.`);
       } else if (state.validation.length) {
         setText('uploadStatus', `Loaded ${loadedStamp}. The workbook has been loaded and validated with notes to check below. Continue to Results to run the Benefit-Cost Analysis. Previous analysis results have been cleared; run the BCA again using the newly loaded data.`);
       } else {

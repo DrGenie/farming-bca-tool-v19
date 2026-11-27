@@ -7,6 +7,19 @@ Open index.html in a browser or deploy the folder to GitHub Pages. There is no
 build step and no server. The optional AI Analysis Assistant uses a small
 Cloudflare Worker (see worker/ and BACKEND_SETUP.md).
 
+What your workbook needs
+------------------------
+- One row per replicate, with a Treatment ID or Amendment Name, a Replicate
+  ID and a crop yield in tonnes per hectare.
+- A control: name it Control, Baseline, Untreated or Nil, give it Treatment
+  ID T0 or 0, label its practice "no change", or add an "Is Control" column
+  with TRUE on its rows.
+- Costs in dollars per hectare, in any of the template's cost columns. Any
+  subset of columns, in any order, works. Totals are optional.
+- Title rows above the header, blank rows, summary rows (Average, LSD, ...)
+  and extra columns are handled. Everything the tool did is reported on the
+  Data tab.
+
 How costs are calculated
 ------------------------
 - Direct costs per row = the sum of every individual cost column. Blank cells

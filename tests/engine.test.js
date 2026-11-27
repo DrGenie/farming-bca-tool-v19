@@ -94,6 +94,23 @@ const sched10 = { rates: Array(10).fill(0.05) };
   ok(E.classifyHeader('Fertilizer cost per ha').key === 'fertiliser', 'US spelling');
   ok(E.classifyHeader('Repairs_and_maintenance_per_ha').key === 'repairs', 'corrected spelling of maintenance');
 
+  console.log('7. Real-world layout variations');
+  {
+    const H2 = ['Treatment ID', 'Replicate ID', 'Amendment Name', 'Crop_yield_t_ha', 'Seed cost_ha'];
+    const o = E.standardiseRows([['My trial'], [], H2, ['0', '1', 'Standard', '2', '10'], ['1', '1', 'Gypsum', '3', '20'], ['1', '2', ' GYPSUM ', '4', '30'],
+      ['', '', 'Average', '3', '20'], ['', 'LSD (5%)', '', '0.4', ''], ['2', '1', 'Min till', '2', '5']]);
+    const g = E.group(o.rows);
+    ok(o.header.headerRowNumber === 3, 'header found below title rows');
+    ok(o.header.skippedSummaryRows.length === 2, 'Average and LSD rows skipped');
+    ok(g.length === 3 && g.some((t) => t.treatmentName === 'Min till'), 'a treatment called "Min till" is kept');
+    const gy = g.find((t) => t.treatmentName === 'Gypsum');
+    ok(gy && gy.replicateCount === 2 && near(gy.avgYield, 3.5, 1e-12) && near(gy.avgCost, 25, 1e-12), 'capital letters and spaces in names combined');
+    ok(g.find((t) => t.treatmentName === 'Standard').isControl, 'numeric Treatment ID 0 is the control');
+    const sh = E.standardiseRows([['Amendment Name', 'Treatment ID', 'Is Control', 'Seed cost_ha', 'Replicate ID', 'Crop yield (t/ha)'],
+      ['District', 'A', 'TRUE', '10', '1', '2'], ['Lime', 'B', 'FALSE', '20', '1', '3']]);
+    ok(sh.rows[0].isControl && !sh.rows[1].isControl && sh.rows[1].totalDirectCosts === 20, 'shuffled columns and Is Control flag');
+  }
+
   console.log(`\n${checks} checks, ${failures} failures`);
   process.exit(failures ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

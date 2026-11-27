@@ -13,8 +13,16 @@ Reading the workbook
   fertiliser or fertilizer, labour or labor, units in brackets such as
   "(t/ha)". Numbers may include $ signs, thousands separators, accounting
   negatives such as (12) and unit suffixes such as "3.0 t".
-- Clear messages for files that are not .xlsx, sheets without a header row
-  and missing columns.
+- Accepts .xlsx and .xlsm files. Column order does not matter, and columns
+  may be missing (a missing cost column counts as zero).
+- Summary rows below the data (Average, Mean, Total, SD, SE, CV, LSD,
+  P value) are ignored and listed. Blank rows are skipped.
+- Treatment names that differ only in capital letters or spaces are combined
+  into one treatment.
+- If several sheets hold trial data, the first is analysed and the others are
+  listed.
+- Clear messages for files that are not .xlsx, sheets without a header row,
+  sheets with no data rows and missing columns.
 
 Direct costs
 - Direct costs for each row are the sum of every individual cost item: seed,
@@ -36,7 +44,8 @@ Calculations (per hectare)
 - Annual benefit = mean yield x grain price.
 - PV factor = sum over years t = 1..T of 1 / ((1 + r1)(1 + r2)...(1 + rt)),
   with a constant rate, or an initial rate up to the switch year and a later
-  rate after it.
+  rate after it. Settings warn if the chosen direction (increasing or
+  declining) does not match the two rates.
 - PV benefits = annual benefit x PV factor. PV costs = annual direct costs x
   PV factor.
 - Optional one-off amendment costs: the amendment product, application labour
@@ -89,6 +98,6 @@ Sample data
   (both give identical results), and a small second dataset.
 
 Tests
-- tests/engine.test.js: 40 checks on the real workbooks and edge cases.
+- tests/engine.test.js: 46 checks on the real workbooks and edge cases.
 - tests/chart_test.js: 1,565 chart layout checks.
 - tests/e2e.test.js: browser test (Playwright, optional).

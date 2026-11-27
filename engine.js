@@ -204,10 +204,15 @@
       ...sheets.filter((s) => TRIAL_SHEET_NAMES.includes(s.name.trim().toLowerCase())),
       ...sheets.filter((s) => !TRIAL_SHEET_NAMES.includes(s.name.trim().toLowerCase()))
     ];
+    let chosen = null;
+    const otherDataSheets = [];
     for (const s of ordered) {
       const rows = parseSheet(files.get(s.path), sst);
-      if (findHeaderRow(rows) >= 0) return { sheetName: s.name, rows, sheetNames: sheets.map((x) => x.name) };
+      if (findHeaderRow(rows) < 0) continue;
+      if (!chosen) chosen = { sheetName: s.name, rows };
+      else otherDataSheets.push(s.name);
     }
+    if (chosen) return { ...chosen, sheetNames: sheets.map((x) => x.name), otherDataSheets };
     throw new Error(`No sheet contains the required header row (Treatment ID, Amendment Name and a crop yield column). Sheets found: ${sheets.map((s) => s.name).join(', ')}. Please use the standard template.`);
   }
 
@@ -332,7 +337,7 @@
   const CONTROL_LABEL_TERMS = ['no change', 'control', 'baseline', 'none', 'nil', 'no amendment', 'control (no change)'];
   function isControlRow(treatmentId, treatmentName, practiceLabel, controlFlag) {
     if (controlFlag) return true;
-    if (/^t0+$/i.test(String(treatmentId || '').trim())) return true;
+    if (/^t?0+$/i.test(String(treatmentId || '').trim())) return true;
     const name = String(treatmentName || '').trim().toLowerCase();
     if (CONTROL_NAME_TERMS.includes(name)) return true;
     if (/\b(control|baseline|untreated)\b/.test(name)) return true;
@@ -371,6 +376,8 @@
 
     const get = (row, f) => (idCol[f] === undefined ? '' : row[idCol[f]]);
     const cleaned = [];
+    const skipped = [];
+    header.skippedSummaryRows = skipped;
     for (let r = headerIndex + 1; r < rows.length; r++) {
       const row = rows[r] || [];
       const treatmentId = String(get(row, 'treatmentId') ?? '').trim();
@@ -379,7 +386,13 @@
       const yieldRaw = get(row, 'cropYield');
       const anyCost = costCols.some((c) => !isBlank(row[c.index])) || subtotalCols.some((c) => !isBlank(row[c.index]));
       if (!treatmentNameRaw && !treatmentId && !replicateId && isBlank(yieldRaw) && !anyCost) continue;
-      if (!treatmentNameRaw && !treatmentId && /^(total|average|mean|sum)/i.test(replicateId)) continue;
+      // Summary rows (Average, Mean, Total, SD, LSD, ...) below the data are not treatments.
+      const SUMMARY = /^(grand\s+)?(totals?|averages?|means?|sums?|std\.?\s*dev\.?|standard\s+deviation|s\.?d\.?|s\.?e\.?m?\.?|cv|cv\s*%|lsd|l\.s\.d\.?|p[\s-]?values?|medians?|min(imum)?|max(imum)?|count)\s*(\(.*\))?\s*[:.]?\s*$/i;
+      const label = treatmentNameRaw || treatmentId;
+      if ((!replicateId || SUMMARY.test(replicateId)) && (SUMMARY.test(label) || (!label && SUMMARY.test(replicateId)))) {
+        skipped.push({ sheetRow: r + 1, label: label || replicateId });
+        continue;
+      }
 
       const nonNumeric = [];
       const items = {};          // item key -> value
@@ -473,8 +486,9 @@
   function group(rows) {
     const map = new Map();
     rows.forEach((r) => {
-      const key = r.treatmentName || r.treatmentId;
-      if (!map.has(key)) map.set(key, { treatmentName: key, treatmentId: r.treatmentId, practiceLabel: r.practiceLabel, isControl: false, rows: [] });
+      const display = (r.treatmentName || r.treatmentId).replace(/\s+/g, ' ').trim();
+      const key = display.toLowerCase();
+      if (!map.has(key)) map.set(key, { treatmentName: display, treatmentId: r.treatmentId, practiceLabel: r.practiceLabel, isControl: false, rows: [] });
       const g = map.get(key);
       g.rows.push(r);
       g.isControl = g.isControl || r.isControl;
