@@ -1,5 +1,5 @@
 'use strict';
-/* Calculation engine tests (v19). Run from the repository root:
+/* Calculation engine tests. Run from the repository root:
      node tests/engine.test.js
    No dependencies. Uses the real engine.js and the real .xlsx files. */
 const fs = require('fs');

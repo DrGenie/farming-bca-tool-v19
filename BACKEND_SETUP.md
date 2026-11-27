@@ -53,7 +53,7 @@ Step 3. Store your Gemini key as a SECRET (it is never written to any file):
         When prompted, paste the key and press Enter.
 
 Step 4. (Optional) Open worker/wrangler.toml and set ALLOWED_ORIGINS to the
-        exact origin of your site. For v15 that is just the host, no path:
+        exact origin of your site. That is just the host, no path:
             ALLOWED_ORIGINS = "https://drgenie.github.io"
         You can list several, comma separated, e.g. to also allow local testing:
             ALLOWED_ORIGINS = "https://drgenie.github.io,http://localhost:8000"
@@ -91,7 +91,7 @@ Step 8. Commit and push so GitHub Pages serves the updated assistant.js:
 --------------------------------------------------------------------------------
 PART 4 — Verify end to end
 --------------------------------------------------------------------------------
-Step 9.  Open the live tool (https://drgenie.github.io/farming-bca-tool-v15/).
+Step 9.  Open the live tool (https://YOURNAME.github.io/REPO/).
 Step 10. Click the assistant button (bottom corner). The backend badge should
          read "Backend connected".
 Step 11. Load the sample data, go to Results, click Run Benefit-Cost Analysis,

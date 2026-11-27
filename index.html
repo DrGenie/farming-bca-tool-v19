@@ -53,7 +53,7 @@
         <div class="hero-left">
           <div class="hero-badge">Version 2026.19</div>
           <h2>SOIL CRC BCA Analytical Tool</h2>
-          <p class="lead">A Benefit-Cost Analysis decision aid for agricultural production trials. This release uses the official trial workbook structure, sums direct cost components from the Excel file, supports clear treatment comparison, flexible discounting, sensitivity testing, integrated reporting, and a guided workflow for farmers, advisers, researchers, and project partners.</p>
+          <p class="lead">A Benefit-Cost Analysis decision aid for agricultural production trials. It reads the official trial workbook, adds up every direct cost item, and supports clear treatment comparison, flexible discounting, sensitivity testing, integrated reporting, and a guided workflow for farmers, advisers, researchers, and project partners.</p>
           <div class="hero-actions">
             <button class="btn btn-ghost jump" data-target="data" type="button">Open data steps</button>
             <button class="btn btn-ghost jump" data-target="results" type="button">Open results</button>
@@ -77,7 +77,7 @@
           <h3>About this tool</h3>
           <p>The Soil CRC BCA Tool was developed as part of the CRC High Performance Soils Project 1.2.008, Packaging Soil CRC tools to enhance the extension and adoption of improved soil management practices.</p>
           <p>Use the tool together with the Guide. The Guide explains each tab, the formulas used in the calculations, the meaning of each metric, and worked examples based on the included example dataset.</p>
-          <p>The current version focuses on direct benefits and direct costs. Direct costs are calculated by summing the individual cost components in the workbook. Key outputs include present value of benefits, present value of costs, net present value, benefit-cost ratio, gross profit margin, and return on investment.</p>
+          <p>The tool covers direct benefits and direct costs. Direct costs are the sum of the individual cost items in the workbook. Key outputs are present value of benefits, present value of costs, net present value, benefit-cost ratio, gross profit margin, return on investment, break-even grain price and yield, and the comparison with the control.</p>
         </article>
         <article class="card prose">
           <h3>How the workflow works</h3>
@@ -258,7 +258,7 @@
             <label><span>Initial annual discount rate (%)</span><input id="discountInitial" type="number" value="5" step="0.1" /></label>
             <label><span>Later annual discount rate (%)</span><input id="discountLater" type="number" value="3" step="0.1" /></label>
             <label><span>Switch year</span><input id="discountSwitchYear" type="number" value="5" min="1" step="1" /></label>
-            <label class="full"><span>Amendment cost timing</span><select id="amendmentTiming"><option value="recurring">Every year (all costs repeat each year, as in earlier versions)</option><option value="oneoff">One-off in year 1 (amendment product, application labour and machinery paid once)</option></select><small class="form-hint">Many soil amendments, such as clay, lime or deep ripping, are paid for once but the analysis repeats the trial-year costs every year. Choose "One-off" to count the amendment's own costs only in year 1. All other costs still repeat every year.</small></label>
+            <label class="full"><span>Amendment cost timing</span><select id="amendmentTiming"><option value="recurring">Every year (all costs repeat each year)</option><option value="oneoff">One-off in year 1 (amendment product, application labour and machinery paid once)</option></select><small class="form-hint">Many soil amendments, such as clay, lime or deep ripping, are paid for once but the analysis repeats the trial-year costs every year. Choose "One-off" to count the amendment's own costs only in year 1. All other costs still repeat every year.</small></label>
           </div>
           <div class="settings-actions">
             <button class="btn" id="applySettingsBtn" type="button" title="Apply the current analysis settings and update the tool">Apply settings</button>

@@ -1,24 +1,11 @@
 SOIL CRC Benefit-Cost Analysis Tool
 ===================================
 
-Version 2026.19 (v19). A web-based benefit-cost analysis decision aid for
+Version 2026.19. A web-based benefit-cost analysis decision aid for
 agricultural production trials, such as soil amendments on grain crops.
 Open index.html in a browser or deploy the folder to GitHub Pages. There is no
 build step and no server. The optional AI Analysis Assistant uses a small
 Cloudflare Worker (see worker/ and BACKEND_SETUP.md).
-
-What v19 fixes
---------------
-Uploaded workbooks could give wrong, inconsistent costs. Two causes:
-1. Empty formatted cells in Excel files made values slide into the wrong
-   columns when the file was read.
-2. Individual labour, machinery, herbicide, fungicide and insecticide costs
-   were ignored; only the group total columns were read.
-
-Both are fixed. Every cost item is now added up for every row, with or without
-a Total Farm Costs column. See CHANGELOG.md for details and the new outputs
-(cost breakdown, break-even price and yield, incremental BCR, replicate
-variation, optional one-off amendment costs).
 
 How costs are calculated
 ------------------------
@@ -30,6 +17,12 @@ How costs are calculated
   sum and differences are listed on the Data tab. Rows with a total but no
   items use the total.
 - Treatment values are averages across replicate rows.
+
+Outputs include PV benefits and costs, NPV, BCR, gross profit margin, ROI,
+difference from the control, break-even grain price and yield, incremental BCR,
+a cost breakdown by group, and replicate yield variation. Settings allow an
+optional one-off (year 1) treatment of the amendment's own costs. See
+RELEASE_NOTES.md for the full list of features and formulas.
 
 Files
 -----
@@ -45,6 +38,7 @@ Files
                           and a small second test workbook
 - tests/ ................ automated tests
 - worker/ ............... Cloudflare Worker for the assistant
+- RELEASE_NOTES.md ...... features and formulas in this version
 
 Deploy to GitHub Pages
 ----------------------

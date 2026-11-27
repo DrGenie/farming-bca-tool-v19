@@ -757,7 +757,7 @@ body.bca-assistant-open .bca-fab { display: none; }
   .bca-badge[data-state="checking"] .bca-badge-dot, .bca-dot { animation: none; }
 }
 
-/* ===================== v13 additions (2026.13) ===================== */
+/* ===================== Interpretation, audit and accessibility ===================== */
 
 /* Workflow progress stepper */
 .progress-strip { margin: 14px 0 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -836,7 +836,7 @@ body.bca-assistant-open .bca-fab { display: none; }
 @media (max-width: 560px) { .bca-panel { width: 100vw; height: 100dvh; } }
 
 /* ============================================================
-   v16 — Analysis Assistant layout (response area always visible)
+   Analysis Assistant layout (response area always visible)
    ============================================================ */
 
 /* The panel is a flex column; the conversation is the only growing region. */
@@ -906,7 +906,7 @@ body.bca-assistant-open .bca-fab { display: none; }
 #resultsStaleBanner { margin-bottom: 12px; }
 
 /* ============================================================
-   v13.1 fix — assistant header close/minimise visibility
+   Assistant header close/minimise visibility
    The close (X) and minimise (-) buttons must always be clearly
    visible and reachable: high contrast, never clipped, never
    hidden under a phone status bar/notch on the full-screen panel.
@@ -940,7 +940,7 @@ body.bca-assistant-open .bca-fab { display: none; }
 }
 
 /* ============================================================
-   v16 — results table (sticky Treatment column, compact/detailed),
+   Results table (sticky Treatment column, compact/detailed),
    table controls, brief audit summary, external-AI collapse
    ============================================================ */
 
@@ -986,7 +986,7 @@ body.bca-assistant-open .bca-fab { display: none; }
 .ext-ai-body { padding: 0 14px 14px; }
 
 /* ==========================================================================
-   v19 additions: workbook check, cost breakdown, comparison table
+   Workbook check, cost breakdown, comparison table
    ========================================================================== */
 .metrics-grid.mini.six { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: var(--s4); }
 .wrap-anywhere { overflow-wrap: anywhere; word-break: break-word; font-size: 0.98rem !important; }

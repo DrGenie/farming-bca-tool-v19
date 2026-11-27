@@ -32,7 +32,7 @@
     lastRun: null,
     reportHtml: '',
     reportNarrative: '',
-    // ---- v13.1 single-source-of-truth lifecycle fields ----
+    // ---- single-source-of-truth lifecycle fields ----
     // dataSource: 'none' | 'sample' | 'upload'  (the active dataset origin)
     dataSource: 'none',
     // Monotonic identifier for the active dataset. Incremented on every load
@@ -227,7 +227,7 @@
   }
 
   /* ---------------------------------------------------------------------------
-     v19: parsing, cost summation and grouping live in engine.js (BCAEngine) so
+     Parsing, cost summation and grouping live in engine.js (BCAEngine) so
      the browser and the automated tests run exactly the same code.
      ------------------------------------------------------------------------- */
   const E = window.BCAEngine;
@@ -1774,9 +1774,13 @@ Do not invent results that are not in the tables. Report the leading treatment, 
       renderSensitivity(false);
     }
     const status = $('settingsStatus');
+    let scheduleNote = '';
+    if (mode === 'increasing' && later < initial) scheduleNote = ' Note: "Increasing rate" is selected but the later rate is lower than the initial rate. Check the rates or choose "Declining rate".';
+    if (mode === 'declining' && later > initial) scheduleNote = ' Note: "Declining rate" is selected but the later rate is higher than the initial rate. Check the rates or choose "Increasing rate".';
+    if (mode !== 'constant' && switchYear >= years) scheduleNote += ` Note: the switch year (${switchYear}) is not before the end of the analysis period (${years} years), so the later rate is never used.`;
     if (status) {
-      status.className = 'message success';
-      status.textContent = `Settings applied. Grain price ${fmtMoney(price)} per tonne, analysis period ${years} year${years === 1 ? '' : 's'}, ${describeSchedule(sched).toLowerCase()} ${describeTiming()}`;
+      status.className = scheduleNote ? 'message warning' : 'message success';
+      status.textContent = `Settings applied. Grain price ${fmtMoney(price)} per tonne, analysis period ${years} year${years === 1 ? '' : 's'}, ${describeSchedule(sched).toLowerCase()} ${describeTiming()}${scheduleNote}`;
     }
     if (notify) {
       // handled by the click listener so the popup appears after the UI updates
@@ -1820,14 +1824,14 @@ Do not invent results that are not in the tables. Report the leading treatment, 
     state.analysisDatasetVersion = state.datasetVersion;
     state.resultsStale = false;
     state.staleReason = null;
-    renderV13Enhancements(control, sched, price);
+    renderEnhancements(control, sched, price);
     setResultsGate();
     if (notify) toast('Analysis complete', 'Results, ranking and prompt have been updated for the active dataset.', 'info');
   }
 
-  // ---- v13 additive presentation helpers (read-only; do not change any calculation) ----
+  // ---- presentation helpers (read-only; they do not change any calculation) ----
   function dir(v) { return v >= 0 ? 'higher' : 'lower'; }
-  function renderV13Enhancements(control, sched, price) {
+  function renderEnhancements(control, sched, price) {
     try { renderInterpretation(control, sched, price); } catch (e) { /* presentation only */ }
     try { renderChartTables(control); } catch (e) {}
     try { updateAuditSchedule(sched, price); } catch (e) {}
@@ -1994,7 +1998,7 @@ Do not invent results that are not in the tables. Report the leading treatment, 
   }
 
   /* ----------------------------------------------------------------------
-     v13.1 lifecycle helpers: one reset, one data-source label, one stale gate.
+     Lifecycle helpers: one reset, one data-source label, one stale gate.
      These do NOT touch any calculation; they only manage state ownership,
      clear stale derived data/DOM, and keep the UI honest about what is active.
      ---------------------------------------------------------------------- */

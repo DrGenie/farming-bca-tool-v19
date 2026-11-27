@@ -1,5 +1,5 @@
 /* =============================================================================
-   SOIL CRC BCA Tool: calculation engine (v19)
+   SOIL CRC BCA Tool: calculation engine
    -----------------------------------------------------------------------------
    Pure functions with no DOM access, so the same code runs in the browser
    (window.BCAEngine) and in Node tests (module.exports).
@@ -80,9 +80,8 @@
     return x - 1;
   }
   /* Each <c> and <row> element may be self-closing (empty formatted cells are
-     written as <c r="I2" s="3"/>). The v18 reader assumed every cell had a
-     closing tag, so one empty cell swallowed the next filled cell and values
-     slid into the wrong columns. Here the self-closing form is matched first. */
+     written as <c r="I2" s="3"/>). The self-closing form is matched first so
+     that an empty cell can never take the value of the next filled cell. */
   function parseSheet(xml, sst) {
     const rows = [];
     const data = (String(xml).match(/<sheetData\b[^>]*>([\s\S]*?)<\/sheetData>/) || [])[1] || '';
@@ -529,8 +528,8 @@
   /* Annual flows are received at the end of each year and discounted with the
      chosen schedule. With amendmentTiming 'oneoff', the amendment's own costs
      (product, application labour and machinery) are incurred once, in year 1,
-     and only the remaining costs recur every year. With 'recurring' (default,
-     same as previous versions) every cost recurs each year. */
+     and only the remaining costs recur every year. With 'recurring' (the default)
+     every cost recurs each year. */
   function computeMetrics(avgYield, avgCost, sched, price, benefitAdj = 0, costAdj = 0, opts = {}) {
     if (avgYield === null || avgYield === undefined || avgCost === null || avgCost === undefined) return null;
     const rates = sched.rates && sched.rates.length ? sched.rates : [0];
