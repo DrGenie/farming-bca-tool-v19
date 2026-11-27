@@ -1,0 +1,10 @@
+{
+  "name": "soil-crc-bca-tool",
+  "version": "2026.19.0",
+  "private": true,
+  "description": "SOIL CRC Benefit-Cost Analysis Tool (static web app). No build step.",
+  "scripts": {
+    "test": "node tests/engine.test.js && node tests/chart_test.js",
+    "test:e2e": "node tests/e2e.test.js"
+  }
+}
