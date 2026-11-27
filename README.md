@@ -53,21 +53,6 @@ Files
 - worker/ ............... Cloudflare Worker for the assistant
 - RELEASE_NOTES.md ...... features and formulas in this version
 
-Deploy to GitHub Pages
-----------------------
-1. Copy everything in this folder to the root of the repository (keep the
-   .nojekyll file) and push.
-2. Settings > Pages > Build and deployment > Source: Deploy from a branch;
-   Branch: main, folder / (root). Save.
-3. Open https://YOURNAME.github.io/REPO/ once the green check appears.
-4. Asset links end in ?v=19-1. Bump this (for example ?v=19-2) in index.html
-   whenever you publish changes, so browsers fetch the new files.
-
-Tests
------
-    npm test            # engine (real workbooks + edge cases) and chart geometry
-    npm run test:e2e    # browser test; needs: npm i -D playwright && npx playwright install chromium
-
 Notes
 -----
 - Results are per hectare. Annual benefits = mean yield x grain price.
